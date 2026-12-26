@@ -270,7 +270,42 @@ def cmd_profile(args, settings) -> int:
     return _emit(args, {"error": message}, [message])
 
 
+def cmd_faz(args, settings) -> int:
+    from scripts.faz import main as faz_main
+
+    forwarded = list(args.pedido)
+    if args.workspace:
+        forwarded += ["--workspace", str(args.workspace)]
+    if args.settings:
+        forwarded += ["--settings", str(args.settings)]
+    if args.json:
+        forwarded.append("--json")
+    return faz_main(forwarded)
+
+
+def _faz_passthrough(argv: list[str]) -> int:
+    """Route everything after `faz` to the natural-language entry point.
+
+    argparse cannot mix a REMAINDER positional with flags that belong to the
+    delegated parser, so the hand-off happens before parsing.
+    """
+    from scripts.faz import main as faz_main
+
+    index = argv.index("faz")
+    head, tail = argv[:index], argv[index + 1:]
+    forwarded = list(tail)
+    for flag in ("--workspace", "--settings"):
+        if flag in head:
+            forwarded += [flag, head[head.index(flag) + 1]]
+    if "--json" in head:
+        forwarded.append("--json")
+    return guard(lambda: faz_main(forwarded))
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "faz" in argv:
+        return _faz_passthrough(argv)
     parser = argparse.ArgumentParser(
         description="EDIT GOD — autonomous AI video editing intelligence",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -355,6 +390,15 @@ def main(argv: list[str] | None = None) -> int:
     profile.add_argument("--creator", default=None)
     profile.add_argument("--dir", default=None)
     profile.set_defaults(func=cmd_profile)
+
+    #: the friendly entry point: one sentence, everything else inferred
+    faz = sub.add_parser("faz", help="make an edit from one sentence (pt-BR friendly)",
+                         description="one sentence → plan, timeline, render, QC. "
+                                     "Everything after `faz` goes to scripts/faz.py.")
+    faz.add_argument("pedido", nargs="*",
+                     help="your request, e.g. \"Faz uma edit do Arthur Morgan com o "
+                          "John Marston, essa música, do mesmo jeito da referência\"")
+    faz.set_defaults(func=cmd_faz)
 
     args = parser.parse_args(argv)
     settings = settings_from_args(args)

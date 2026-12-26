@@ -62,8 +62,17 @@ def _candidate_paths(names: tuple[str, ...]) -> list[str]:
     return found
 
 
+def local_tools_bin() -> Path:
+    """Where ``scripts/get_ffmpeg.py`` puts a self-contained static build."""
+    return Path(__file__).resolve().parent.parent / "tools" / "ffmpeg" / "bin"
+
+
 def find_ffmpeg() -> tuple[str | None, str]:
     """Locate ffmpeg. Returns ``(path, how_it_was_found)``."""
+    for name in ("ffmpeg", "ffmpeg.exe"):
+        local = local_tools_bin() / name
+        if local.exists():
+            return str(local), "tools/ffmpeg (scripts/get_ffmpeg.py)"
     for candidate in _candidate_paths(("ffmpeg",)):
         if Path(candidate).exists():
             return candidate, "env/PATH"
@@ -88,6 +97,14 @@ def find_ffmpeg() -> tuple[str | None, str]:
 
 
 def find_ffprobe() -> tuple[str | None, str]:
+    for name in ("ffprobe", "ffprobe.exe"):
+        local = local_tools_bin() / name
+        if local.exists():
+            return str(local), "tools/ffmpeg (scripts/get_ffmpeg.py)"
+    return _find_ffprobe_system()
+
+
+def _find_ffprobe_system() -> tuple[str | None, str]:
     for candidate in _candidate_paths(("ffprobe",)):
         if Path(candidate).exists():
             return candidate, "env/PATH"

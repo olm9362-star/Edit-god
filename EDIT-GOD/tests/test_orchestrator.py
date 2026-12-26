@@ -135,6 +135,33 @@ def test_media_overrides_reach_the_timeline(session, media_dir):
         assert project["aspect"] == "270:480"
 
 
+def test_music_offset_remeasures_the_window(session, media_dir):
+    """'na parte do refrão' means the beat grid must come from that window."""
+    args = inputs(media_dir)
+    args["overrides"] = {**args["overrides"], "music_offset": 1.0}
+    args["sources"] = list(media_dir["sources"])[:2]
+    result = session.run(**args)
+    assert result["stages"]["timeline"] == "done"
+    timeline = session._timeline
+    assert timeline is not None
+    assert timeline.music["offset"] == 1.0
+    assert (session._music_analysis or {}).get("window_start") == 1.0
+    assert abs(float(session._music_analysis["duration"]) - 2.5) < 0.6
+    assert any("window" in entry.get("detail", "")
+               for entry in session.log if entry.get("stage") == "music")
+
+
+def test_impossible_music_offset_falls_back_to_zero(session, media_dir):
+    """An offset beyond the track must not keep a grid it cannot describe."""
+    args = inputs(media_dir)
+    args["overrides"] = {**args["overrides"], "music_offset": 500.0}
+    result = session.run(**args)
+    assert result["stages"]["timeline"] == "done"
+    assert session._timeline.music["offset"] == 0.0
+    assert any("could not be measured" in entry.get("detail", "")
+               for entry in session.log if entry.get("status") == "warning")
+
+
 def test_memory_dials_shape_the_direction(tmp_path, media_dir):
     session = orchestrator.Session(workspace=tmp_path / "ws", label="mem",
                                    mode="creator")

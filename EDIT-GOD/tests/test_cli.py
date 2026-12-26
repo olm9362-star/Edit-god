@@ -238,6 +238,75 @@ def test_edit_god_profile_character_traits(tmp_path):
     assert payload["character"]["confidence"] > 0
 
 
+def test_faz_one_sentence_plan(tmp_path, media_dir):
+    """The friendly entry point: one pt-BR sentence → plan + executable timeline."""
+    result = run("faz.py", "--plano", "--json", "--workspace", str(tmp_path / "ws"),
+                 "--ref", str(media_dir["reference"]),
+                 "--musica", str(media_dir["music"]),
+                 "--clipe", str(media_dir["sources"][0]),
+                 "--clipe", str(media_dir["sources"][1]),
+                 "--duracao", "5",
+                 "Faz uma edit do Arthur Morgan com o John Marston, essa música, "
+                 "do mesmo jeito da referência, na parte do 'you my brother'")
+    assert result.returncode == 0, result.stderr[-600:]
+    payload = json.loads(result.stdout)
+    assert payload["brief"]["characters"] == ["Arthur Morgan", "John Marston"]
+    assert payload["brief"]["focus_phrase"] == "you my brother"
+    assert payload["brief"]["wants_style_match"] is True
+    assert payload["mode"] == "creator"
+    assert payload["stages"]["timeline"] == "done"
+    assert payload["stages"]["discovery"] == "done", "the reference is the style source"
+    timeline_file = next(Path(tmp_path / "ws").rglob("timeline.json"))
+    timeline = json.loads(timeline_file.read_text(encoding="utf-8"))
+    texts = [seg["text"]["text"] for seg in timeline["segments"] if seg["text"]]
+    assert "you my brother" in texts, texts
+    assert timeline["project"]["style_mode"] == "style_match"
+
+
+def test_faz_explains_what_it_understood(tmp_path, media_dir):
+    result = run("faz.py", "--plano", "--workspace", str(tmp_path / "ws"),
+                 "--ref", str(media_dir["reference"]),
+                 "--clipe", str(media_dir["sources"][0]),
+                 "Faz uma edit do Kratos com 5 segundos")
+    assert result.returncode == 0, result.stderr[-600:]
+    text = result.stdout
+    assert "entendi assim" in text
+    assert "Kratos" in text
+    assert "duração 5s" in text
+
+
+def test_faz_without_clips_explains_the_inbox(tmp_path):
+    result = run("faz.py", "--entrada", str(tmp_path / "vazia"),
+                 "Faz uma edit do Arthur Morgan")
+    assert result.returncode == 4
+    assert "clipe" in result.stderr.lower()
+    assert "arquivos" in result.stderr.lower()
+
+
+def test_faz_without_a_name_asks_once(tmp_path, media_dir):
+    result = run("faz.py", "--plano", "--clipe", str(media_dir["sources"][0]),
+                 "faz uma edit bem louca de 5 segundos")
+    assert result.returncode == 2
+    assert "personagem" in result.stderr.lower()
+
+
+def test_edit_god_faz_alias(tmp_path, media_dir):
+    result = run("edit_god.py", "--json", "--workspace", str(tmp_path / "ws"), "faz",
+                 "--plano", "--clipe", str(media_dir["sources"][0]),
+                 "--duracao", "4", "--personagem", "Gojo",
+                 "faz uma edit do Gojo com 4 segundos")
+    assert result.returncode == 0, result.stderr[-600:]
+    payload = json.loads(result.stdout)
+    assert payload["brief"]["subject"] == "Gojo"
+    assert payload["stages"]["timeline"] == "done"
+
+
+def test_get_ffmpeg_check_json():
+    payload = run_json("get_ffmpeg.py", "--check", "--json")
+    assert payload["ffmpeg"], "some ffmpeg must resolve in this environment"
+    assert set(payload) >= {"ffmpeg", "ffmpeg_origin", "ffprobe", "local_bin"}
+
+
 def test_edit_god_run_creator_mode_is_dry(tmp_path, media_dir):
     """Creator mode must stop before production and exit non-zero, not fake a render."""
     sources: list[str] = []

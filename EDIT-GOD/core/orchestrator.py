@@ -180,6 +180,11 @@ class Session:
             self.inputs.setdefault("profiles", [])
             if saved.stem not in [Path(p).stem for p in self.inputs["profiles"]]:
                 self.inputs["profiles"].append(str(saved))
+            if not self.stages["discovery"].artifacts:
+                self._note("discovery", "done",
+                           f"style profile measured from {target.name} "
+                           f"({', '.join(profile.get('signature', [])[:2])})",
+                           [str(saved)])
         self._reference_report = reports[0] if reports else None
         self.results["reference"] = {
             "count": len(reports),
@@ -404,7 +409,43 @@ class Session:
         if self._music_analysis:
             music["path"] = (getattr(self, "music_candidates", []) or [None])[0]
             music["path"] = music["path"].path if music["path"] else None
-            music["offset"] = 0.0
+            offset = float(direction.get("music_offset") or 0.0)
+            music["offset"] = offset
+            if offset > 0 and music.get("path") and Path(music["path"]).exists():
+                # the cut must hear what the render will hear: re-measure the window
+                window_seconds = float(direction.get("duration") or music.get("duration")
+                                       or 18.0)
+                try:
+                    from core import audio as audio_mod
+
+                    wav = (self._stage_artifact("music")
+                           / f"window_{offset:08.2f}.wav")
+                    audio_mod.decode_to_wav(FFmpeg(), music["path"], wav,
+                                            start=offset,
+                                            duration=max(2.0, window_seconds))
+                    window = dict(audio_mod.analyse(FFmpeg(), wav))
+                    measured = float(window.get("duration") or 0.0)
+                    if measured < min(1.0, window_seconds * 0.5):
+                        raise RuntimeError(
+                            f"only {measured:.2f}s of audio exists at {offset:g}s")
+                    window["path"] = music["path"]
+                    window["offset"] = offset
+                    window["window_start"] = offset
+                    music = window
+                    self._music_analysis = window   # QC and retime use the same grid
+                    self.log.append({"stage": "music", "status": "info",
+                                     "detail": f"beat grid measured on {offset:g}s–"
+                                               f"{offset + measured:g}s window"})
+                except Exception as exc:
+                    # never keep an offset the beat grid does not describe
+                    music = dict(self._music_analysis or {})
+                    music["path"] = (getattr(self, "music_candidates", []) or [None])[0]
+                    music["path"] = music["path"].path if music["path"] else None
+                    music["offset"] = 0.0
+                    self.log.append({"stage": "music", "status": "warning",
+                                     "detail": f"music offset {offset:g}s could not be "
+                                               f"measured ({type(exc).__name__}: {exc}); "
+                                               f"using the whole track from 0s"})
         elif self.results.get("reference", {}).get("bpm"):
             music = {"bpm": self.results["reference"]["bpm"], "duration": direction.get(
                 "duration") or self.results.get("reference", {}).get("duration")}
@@ -531,10 +572,19 @@ class Session:
             timeline.save(self._stage_artifact("timeline") / "timeline.json")
             self.render(progress=progress)
             report = self.quality()
-        self._note("revise", "done" if applied else "skipped",
-                   f"{len(applied)} action(s): " + "; ".join(applied[:4]) if applied
-                   else "no fixes were needed",
-                   [str(self._stage_artifact("quality"))])
+        if applied:
+            detail = f"{len(applied)} action(s): " + "; ".join(applied[:4])
+            status = "done"
+        elif report.get("fixes"):
+            issues = sorted({fix["issue"] for fix in report["fixes"]})
+            detail = (f"score {report['score']} is above the ship threshold "
+                      f"({min_score}): {len(report['fixes'])} proposed fix(es) left "
+                      f"unapplied ({'; '.join(issues[:3])})")
+            status = "skipped"
+        else:
+            detail = "no fixes were proposed"
+            status = "skipped"
+        self._note("revise", status, detail, [str(self._stage_artifact("quality"))])
         return {"applied": applied, "score": report["score"], "grade": report["grade"]}
 
     # --- stage 11: deliver ------------------------------------------------- #
@@ -676,7 +726,7 @@ class Session:
                 result["stages"] = {n: st.status for n, st in self.stages.items()}
                 self.save()
                 return result
-            self.build_timeline()
+            self.build_timeline(overrides)
             if self.mode == "creator":
                 self._note("render", "skipped",
                            "creator mode delivers the plan + executable timeline "

@@ -109,6 +109,29 @@ hypothesis.
 
 ---
 
+## 2b. The one-sentence entry point
+
+When the user talks like a creator instead of an operator ("faz uma edit do X com
+o Y, essa música, do mesmo jeito da referência, na parte do 'you my brother'"),
+do **not** ask them for flags. Run:
+
+```bash
+python scripts/faz.py "<a frase inteira, sem traduzir>" --ref … --musica … --clipe …
+```
+
+`core/nlu.py` extracts subject/partners, the quoted phrase, style-match intent,
+duration, orientation and plan-only intent; `scripts/faz.py` prints what it
+understood before rendering, so a wrong reading costs one word to fix.
+
+Rules for the quoted phrase: it becomes on-screen text. **Lyrics are not
+detected** — never claim the line was located in the music. Use `--frase-em`
+(explicit second) or the climax, and say which one you used. `--musica-de`
+re-measures the beat grid on that window of the track.
+
+Media discovery: `entrada/` (or `--entrada`) is classified by filename
+(`referencia|ref|estilo|style|original` → reference; audio extension → music;
+other video → clip) and the choice is always printed.
+
 ## 3. The eleven stages
 
 Run them in order; skip what the user already supplied; never skip silently.

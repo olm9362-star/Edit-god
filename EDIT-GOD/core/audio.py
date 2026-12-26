@@ -34,14 +34,24 @@ HAVE_NUMPY = _np is not None
 # Decoding / IO
 # --------------------------------------------------------------------------- #
 def decode_to_wav(ff, source: str | Path, out_wav: str | Path,
-                  sample_rate: int = 22050) -> Path:
-    """Decode any audio/video source to a mono 16-bit WAV via ffmpeg."""
+                  sample_rate: int = 22050, start: float | None = None,
+                  duration: float | None = None) -> Path:
+    """Decode any audio/video source to a mono 16-bit WAV via ffmpeg.
+
+    ``start``/``duration`` decode a window — used when an edit uses one section
+    of a track ("na parte do …"), so the beat grid is measured on what will
+    actually be heard instead of on the whole file.
+    """
     out = Path(out_wav)
     out.parent.mkdir(parents=True, exist_ok=True)
-    ff.run([
-        "-y", "-i", str(source), "-vn", "-ac", "1", "-ar", str(int(sample_rate)),
-        "-c:a", "pcm_s16le", str(out),
-    ])
+    args = ["-y"]
+    if start:
+        args += ["-ss", f"{float(start):.3f}"]
+    if duration:
+        args += ["-t", f"{float(duration):.3f}"]
+    args += ["-i", str(source), "-vn", "-ac", "1", "-ar", str(int(sample_rate)),
+             "-c:a", "pcm_s16le", str(out)]
+    ff.run(args)
     return out
 
 

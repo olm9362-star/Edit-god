@@ -2,6 +2,13 @@
 workspace/
 EDIT-GOD/workspace/
 
+# downloaded static ffmpeg (scripts/get_ffmpeg.py → ~165 MB, never committed)
+tools/
+
+# the inbox: media the user drops in is read locally, never committed
+entrada/*
+!entrada/LEIA-ME.md
+
 # Python
 __pycache__/
 *.py[cod]

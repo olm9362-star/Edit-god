@@ -17,20 +17,58 @@ study everything · master every style · create something better
 
 ```bash
 cd EDIT-GOD
-python -m venv .venv && source .venv/bin/activate     # optional
+python3 -m venv .venv && source .venv/bin/activate    # optional
 pip install -r requirements.txt
 
-# ffmpeg: use your system package, or get a static build with pip (no root):
-pip install imageio-ffmpeg
+# ffmpeg: system package, or download a static build (no root, no PATH edit):
+python scripts/get_ffmpeg.py        # tries GitHub static build, falls back to PyPI
+python scripts/get_ffmpeg.py --check
 
 python scripts/doctor.py            # what can this machine actually do?
 python scripts/doctor.py --selftest # render a 2s proof clip
 ```
 
+`scripts/get_ffmpeg.py` installs to `tools/ffmpeg/bin/` (git-ignored) and
+`core.capabilities` finds it there automatically — no `export`. GitHub release
+assets live on a host some sandboxes block, so the script falls back to the static
+binary shipped inside the `imageio-ffmpeg` wheel and tells you which source it used.
+
 `scripts/doctor.py` prints ffmpeg/ffprobe/numpy availability, which of the 22
 effects are renderable, whether the config parses and whether the folder layout is
 intact. Nothing in the skill assumes a tool exists — it degrades or refuses with
 an actionable message (`docs/LIMITATIONS.md`).
+
+## O jeito simples: uma frase (pt-BR)
+
+Joga os arquivos em `entrada/` (nome do arquivo diz o que é: `referencia_*.mp4`,
+`musica.mp3`, o resto é clipe) e manda **uma** frase:
+
+```bash
+python scripts/faz.py "Faz uma edit do Arthur Morgan com o John Marston, essa música, \
+do mesmo jeito da referência, na parte do 'you my brother'"
+```
+
+Antes de renderizar ele imprime o que entendeu (`entendi assim: personagem …,
+referência …, música …, duração …, estilo …`), então dá para corrigir com uma
+palavra. A frase é interpretada por `core/nlu.py`:
+
+| na frase | vira |
+| --- | --- |
+| nomes próprios (`Arthur Morgan com o John Marston`) | personagem + parceiros |
+| `"you my brother"` (entre aspas) | texto na tela, no clímax (ou `--frase-em 4.2`) |
+| `mesmo jeito`, `mesmas transições`, `igual a` | `style_match` medido da referência |
+| `essa música` | a faixa de `entrada/` |
+| `15 segundos`, `30s`, `1.5 minutos` | duração |
+| `vertical`, `reels`, `tiktok` / `deitado` | 1080x1920@30 / 1920x1080@30 |
+| `só o plano`, `sem render` | modo `creator` (timeline, sem MP4) |
+
+Flags úteis: `--ref/--musica/--clipe` (em vez da pasta), `--musica-de 62` (usa a
+faixa a partir de 1:02 e **re-mede** o beat grid naquela janela), `--frase-em 4.2`,
+`--personagem "Nome"`, `--duracao 12`, `--plano`, `--json`.
+
+Limite honesto: ele **não ouve a letra**. O trecho entre aspas vira texto na tela;
+onde ele entra no tempo é decisão explícita (`--frase-em`) ou o clímax da edição —
+nunca uma adivinhação de "onde canta you my brother".
 
 ## Quickstart (60 seconds, no assets needed)
 
@@ -200,6 +238,8 @@ workspace/    generated at runtime (git-ignored)
 ```
 
 Details: `docs/ARCHITECTURE.md`. Limits: `docs/LIMITATIONS.md`.
+Sharing a reference video with an agent whose network is restricted:
+`docs/COMPARTILHAR.md`.
 
 ## Tests
 

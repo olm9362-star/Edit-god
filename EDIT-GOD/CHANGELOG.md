@@ -51,6 +51,22 @@ test suite; nothing is a stub.
 - **Docs**: `SKILL.md` (agent contract), 11 module documents + registry,
   architecture and limitations, templates, demo generator, pytest suite.
 
+### Added (1.0.0 follow-up)
+- `scripts/get_ffmpeg.py`: installs a working ffmpeg without root — GitHub static
+  build first, `imageio-ffmpeg` wheel fallback — into `tools/ffmpeg/bin/`, which
+  `core.capabilities` now prefers. `--check`, `--from`, `--force`, `--json`.
+- `core/nlu.py` + `scripts/faz.py` (+ `edit_god.py faz`): one pt-BR sentence
+  becomes a full edit. Parses subject/partners, quoted focus phrase,
+  style-match ("mesmo jeito", "mesmas transições"), "essa música", duration,
+  orientation and "só o plano"; prints the reading before running.
+- `entrada/` inbox convention (media git-ignored, `LEIA-ME.md` explaining the
+  filename rules) so no flags are needed at all.
+- `--musica-de SEGUNDOS`: uses a window of the track and re-measures the beat
+  grid on exactly those seconds (`audio.decode_to_wav` gained start/duration).
+- `focus_text` direction key: a quoted phrase lands where asked (`--frase-em`) or
+  on the climax, and `text_elements` now keeps each title on the block it was
+  written for (hook title → hook, climax label → climax).
+
 ### Fixed
 - Cut detection now runs on colour frames (one `rgb24` decode pass; gray frames
   are derived), so hue-only cuts — invisible in grayscale — are detected. The
@@ -71,6 +87,9 @@ test suite; nothing is a stub.
   it now derives the host from the URL and rejects malformed findings with a
   readable `ResearchError`.
 - An invalid session mode silently fell back to `creator`; it now raises.
+- `revise` said "no fixes were needed" whenever the score was already above the
+  ship threshold, hiding the fixes QC had actually proposed; it now reports the
+  threshold, the count and the issues left unapplied.
 - A requested duration below 2.5 s was silently raised to 2.5 s; the plan now
   records `duration_note` and adds the adjustment to its risk list.
 - A `--music` path that does not exist was ranked and announced as the pick;
@@ -81,6 +100,10 @@ test suite; nothing is a stub.
   reported a false format failure; it now probes the render, scores it against
   its own format, and marks plan-dependent checks (`cut_accuracy`, `beat_sync`)
   as not-applicable (weight 0, `has_plan=False`) instead of failing them.
+- `build_timeline` ignored overrides that the plan had already filled in
+  (`--override text=…`), and `discovery` was reported "skipped" even when the
+  supplied reference produced a measured style profile. Overrides are now passed
+  through and discovery is marked done with that profile.
 - Added `examples/quickstart.sh`: a tested, copy-pasteable stage-by-stage run
   (demo media → analysis → DNA → timeline → render → QC → memory).
 

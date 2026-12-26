@@ -461,10 +461,21 @@ def build(context: dict[str, Any]) -> Timeline:
             drop_times=drops, at_drop=at_drop, bundle=effect_bundle,
         )
         text = None
-        if text_elements and (label in ("hook", "climax")):
-            text = dict(text_elements.pop(0))
-            text["at"] = float(text.get("at", 0.15))
-            text["until"] = float(text.get("until", min(duration, 2.2)))
+        if text_elements:
+            # keep each title on the block it was written for: the hook title
+            # belongs to the hook, the climax label to the climax
+            wanted = {"hook": "hook title", "climax": "climax label"}.get(label)
+            index = None
+            if wanted:
+                index = next((i for i, element in enumerate(text_elements)
+                              if element.get("role") == wanted), None)
+            if index is None and label in ("hook", "climax"):
+                index = next((i for i, element in enumerate(text_elements)
+                              if not element.get("role")), None)
+            if index is not None:
+                text = dict(text_elements.pop(index))
+                text["at"] = float(text.get("at", 0.15))
+                text["until"] = min(duration, float(text.get("until", min(duration, 2.2))))
 
         segments.append(Segment(
             index=i, start=round(start, 3), end=end, source=source.path,
@@ -474,6 +485,21 @@ def build(context: dict[str, Any]) -> Timeline:
             energy=round(strengths.get(round(intent["cut_end"], 3), 0.5), 3),
             notes=_note_for(label, intensity, at_drop=at_drop),
         ))
+
+    # a quoted phrase ("na parte do 'you my brother'") is placed where the user
+    # asked, defaulting to the climax — lyrics are not detected, so the time is
+    # always explicit or derived from the plan, never guessed from the words
+    focus = direction.get("focus_text")
+    if isinstance(focus, dict) and focus.get("text") and segments:
+        place_at = focus.get("at")
+        target_time = (float(place_at) if place_at is not None
+                       else round(target * climax, 3))
+        chosen = next((seg for seg in segments
+                       if seg.start <= target_time < seg.end), segments[-1])
+        hold = min(chosen.duration, float(focus.get("hold") or 2.2))
+        chosen.text = {"text": str(focus["text"]), "at": 0.1, "until": round(hold, 2),
+                       "size_ratio": float(focus.get("size_ratio") or 0.075),
+                       "role": "focus phrase"}
 
     project = {
         "title": direction.get("title") or context.get("title") or "EDIT GOD edit",
