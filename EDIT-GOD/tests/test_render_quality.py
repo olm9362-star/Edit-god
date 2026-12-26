@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -129,6 +130,26 @@ def test_propose_fixes_reacts_to_failures(media_dir, tmp_path, settings):
     fixes = report["fixes"]
     assert fixes, "failing checks must produce concrete fixes"
     assert any(fix.get("action") or fix.get("field") for fix in fixes)
+
+
+def test_quality_cli_without_a_plan_grades_the_file_itself(rendered, tmp_path):
+    """`quality_check.py edit.mp4` must not fail a render for having no plan."""
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    _, result, _ = rendered
+    proc = subprocess.run([sys.executable, str(root / "scripts" / "quality_check.py"),
+                           result.output, "--out", str(tmp_path / "qc")],
+                          capture_output=True, text=True, cwd=str(root))
+    assert proc.returncode == 0, proc.stderr[-600:]
+    report = json.loads((tmp_path / "qc" / "quality_report.json").read_text(encoding="utf-8"))
+    checks = {check["name"]: check for check in report["checks"]}
+    assert checks["format"]["passed"] is True
+    assert checks["cut_accuracy"]["weight"] == 0.0
+    assert checks["beat_sync"]["weight"] == 0.0
+    assert "no plan supplied" in checks["cut_accuracy"]["note"]
+    assert report["score"] >= 78, report["score"]
 
 
 def test_render_rejects_missing_assets(media_dir, tmp_path):

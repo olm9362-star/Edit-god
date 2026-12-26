@@ -35,6 +35,13 @@ an actionable message (`docs/LIMITATIONS.md`).
 ## Quickstart (60 seconds, no assets needed)
 
 ```bash
+bash examples/quickstart.sh          # demo media → analyse → DNA → timeline → render → QC → memory
+bash examples/quickstart.sh --no-render --fast   # skip the render
+```
+
+Or step by step, with the exact paths each stage writes:
+
+```bash
 # 1. generate synthetic demo footage + a 120 BPM click track
 python examples/make_demo_assets.py --out workspace/demo_assets
 
@@ -57,6 +64,40 @@ python scripts/edit_god.py run \
 
 You get a session folder with `plan.md`, `timeline.json`, `final.mp4`,
 `quality_report.md`, `virality.md` and `EDIT_GOD_REPORT.md`.
+
+### Isolated stages (bring your own files)
+
+Replace the paths with your footage; nothing else changes.
+
+```bash
+# 1. analyse a reference edit  → analysis.json + analysis.md
+python scripts/analyze_video.py my_ref.mp4 --out workspace/refs/my_ref
+
+# 2. measurement → reusable creator DNA (written to profiles/creators/ by default)
+python scripts/edit_god.py profile --analyze workspace/refs/my_ref/analysis.json \
+    --name "editor X" --dir profiles/creators
+
+# 3. executable timeline (prints its own path: workspace/timeline.json)
+python scripts/create_timeline.py \
+    --source clip1.mp4 --source clip2.mp4 \
+    --music track.mp3 --duration 12 \
+    --width 1080 --height 1920 --fps 30 --out workspace/timeline.json
+
+# 4. render → H.264/AAC MP4, loudness normalised
+python scripts/render_video.py workspace/timeline.json --out workspace/edit.mp4
+
+# 5. measure the render (pass --timeline to compare against the plan;
+#    without it the file is graded against its own probe)
+python scripts/quality_check.py workspace/edit.mp4 \
+    --timeline workspace/timeline.json --out workspace/qc
+
+# 6. teach the tool your taste (persisted in workspace/memory/memory.json)
+python scripts/edit_god.py memory --feedback "gostei, mas quero mais velocity e menos flashes"
+```
+
+Every command accepts `--json`. Exit codes: `0` ok, `1` flow ended without a
+render, `2` invalid input/rejected data, `3` missing capability (ffmpeg), `4`
+missing file, `5` doctor self-test failure.
 
 ## Real workflow with your own footage
 

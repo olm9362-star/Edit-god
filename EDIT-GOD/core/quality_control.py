@@ -188,8 +188,14 @@ def _match_times(detected: Sequence[float], planned: Sequence[float],
 # --------------------------------------------------------------------------- #
 def inspect(render_path: str | Path, timeline: Timeline,
             settings: dict[str, Any] | None = None,
-            beats: Sequence[dict[str, Any]] | None = None) -> dict[str, Any]:
-    """Run every check and return a report dict."""
+            beats: Sequence[dict[str, Any]] | None = None,
+            has_plan: bool = True) -> dict[str, Any]:
+    """Run every check and return a report dict.
+
+    ``has_plan=False`` means the file is graded without a timeline to compare
+    against: plan-dependent checks are marked not-applicable (weight 0) instead
+    of failing the render for something that was never planned.
+    """
     settings = settings or {}
     qc = settings.get("quality", {}) if isinstance(settings, dict) else {}
     ff = FFmpeg()
@@ -293,12 +299,15 @@ def inspect(render_path: str | Path, timeline: Timeline,
                             tolerance=float(qc.get("cut_tolerance", 0.12)))
     cut_ok = accuracy["recall"] >= 0.6
     checks.append(Check(
-        name="cut_accuracy", passed=cut_ok,
+        name="cut_accuracy", passed=cut_ok if has_plan else True,
         measured=accuracy, expected={"recall": 0.6, "tolerance": accuracy["tolerance"]},
-        weight=WEIGHTS["cut_accuracy"],
-        note=(f"{accuracy['matched']}/{accuracy['planned']} planned cuts found in the "
+        weight=WEIGHTS["cut_accuracy"] if has_plan else 0.0,
+        note=("no plan supplied — cuts were detected but there is nothing to "
+              f"compare them to ({accuracy['detected']} cut(s) found)"
+              if not has_plan else
+              f"{accuracy['matched']}/{accuracy['planned']} planned cuts found in the "
               f"render (recall {accuracy['recall']})"),
-        severity="warning" if not cut_ok else "info",
+        severity="warning" if (not cut_ok and has_plan) else "info",
     ))
 
     # ---- beat sync --------------------------------------------------------- #
@@ -319,16 +328,18 @@ def inspect(render_path: str | Path, timeline: Timeline,
     sync_ratio = round(on_beat / len(planned_cuts), 3) if planned_cuts else 0.0
     sync_ok = sync_ratio >= 0.75
     checks.append(Check(
-        name="beat_sync", passed=sync_ok,
+        name="beat_sync", passed=sync_ok if has_plan else True,
         measured={"on_beat": on_beat, "cuts": len(planned_cuts),
                   "ratio": sync_ratio,
                   "median_offset": round(sorted(offsets)[len(offsets) // 2], 4)
                   if offsets else None},
         expected={"ratio": 0.75, "tolerance": sync_tolerance},
-        weight=WEIGHTS["beat_sync"],
-        note=f"{on_beat}/{len(planned_cuts)} cuts within "
-             f"{int(sync_tolerance * 1000)} ms of a beat",
-        severity="warning" if not sync_ok else "info",
+        weight=WEIGHTS["beat_sync"] if has_plan else 0.0,
+        note=("no plan supplied — cut⇄beat alignment was not scored"
+              if not has_plan else
+              f"{on_beat}/{len(planned_cuts)} cuts within "
+              f"{int(sync_tolerance * 1000)} ms of a beat"),
+        severity="warning" if (not sync_ok and has_plan) else "info",
     ))
 
     # ---- visual sanity ----------------------------------------------------- #

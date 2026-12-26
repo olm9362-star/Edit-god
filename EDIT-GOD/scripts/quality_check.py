@@ -37,22 +37,36 @@ def main(argv: list[str] | None = None) -> int:
     if not video.exists():
         raise FileNotFoundError(video)
 
+    plan_source: str | None = None
     if args.timeline:
         timeline = timeline_mod.Timeline.load(args.timeline)
+        plan_source = str(args.timeline)
     else:
-        # a minimal timeline lets the file be checked against its own goals
+        # No plan supplied: grade the file against its own probe instead of
+        # inventing a delivery spec it can never match.
+        from core.ffmpeg import FFmpeg
+
+        info = FFmpeg().probe(video)
+        stream = info.video
+        width = (stream.width if stream else None) or 1080
+        height = (stream.height if stream else None) or 1920
+        fps = (stream.fps if stream else None) or 30.0
+        length = float(info.duration or 1.0)
         timeline = timeline_mod.Timeline(
-            segments=[timeline_mod.Segment(index=0, start=0.0, end=1.0, source=str(video),
-                                           source_in=0.0, source_out=1.0)],
-            project={"width": 1080, "height": 1920, "fps": 30, "title": "ad-hoc"},
-            render={"width": 0, "height": 0},
+            segments=[timeline_mod.Segment(index=0, start=0.0, end=length,
+                                           source=str(video), source_in=0.0,
+                                           source_out=length)],
+            project={"width": width, "height": height, "fps": fps,
+                     "title": f"ad-hoc probe of {video.name}"},
+            render={"width": width, "height": height, "fps": fps},
         )
     beats = []
     if args.beats:
         payload = json.loads(Path(args.beats).read_text(encoding="utf-8"))
         beats = payload.get("beats", payload if isinstance(payload, list) else [])
 
-    report = quality_control.inspect(video, timeline, settings=settings, beats=beats)
+    report = quality_control.inspect(video, timeline, settings=settings,
+                                     beats=beats, has_plan=plan_source is not None)
     if args.out:
         json_path, md_path = quality_control.write_report(report, args.out)
         report["written"] = {"json": str(json_path), "markdown": str(md_path)}
@@ -62,6 +76,9 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"EDIT GOD — quality report for {video.name}")
     print(f"score: {report['score']}/100 ({report['grade']})")
+    if plan_source is None:
+        print("note: no --timeline supplied — format is graded against the render's own "
+              "probe, and there is no plan to compare cuts/beats against")
     if report.get("blocking_errors"):
         print("blocking: " + ", ".join(report["blocking_errors"]))
     print()

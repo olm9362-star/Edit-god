@@ -287,8 +287,25 @@ class Session:
             return {}
         duration = float(self.results.get("reference", {}).get("duration") or 18.0)
         ranked = music_mod.rank(candidates, target_duration=duration)
-        self.music_candidates = ranked
-        played = [c for c in ranked if c.path]
+        usable = [c for c in ranked if c.usable]
+        rejected = [c for c in ranked if not c.usable]
+        self.music_candidates = usable
+        if not usable:
+            # nothing to play: say so instead of recommending a broken path
+            reasons = "; ".join(f"{c.title}: {c.warnings[0] if c.warnings else 'unusable'}"
+                                for c in rejected) or "no music supplied"
+            self._music_analysis = None
+            detail = f"no usable music file ({reasons}) — timeline falls back to the beat grid"
+            self._note("music", "blocked", detail)
+            payload = {"candidates": [c.to_dict() for c in ranked], "recommended": None,
+                       "rejected": [c.to_dict() for c in rejected],
+                       "analysis": None, "notes": music_mod.platform_notes(),
+                       "detail": detail}
+            path = self._stage_artifact("music") / "music_selection.json"
+            path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            self.results["music"] = payload
+            return payload
+        played = [c for c in usable if c.path]
         if played:
             try:
                 self._music_analysis = audio.analyse(FFmpeg(), played[0].path)
@@ -297,7 +314,8 @@ class Session:
                                  "detail": f"audio analysis failed: {exc}"})
         payload = {
             "candidates": [c.to_dict() for c in ranked],
-            "recommended": ranked[0].to_dict() if ranked else None,
+            "recommended": usable[0].to_dict() if usable else None,
+            "rejected": [c.to_dict() for c in rejected],
             "analysis": {
                 "bpm": (self._music_analysis or {}).get("bpm"),
                 "beats": len((self._music_analysis or {}).get("beats", [])),
@@ -309,10 +327,11 @@ class Session:
         path = self._stage_artifact("music") / "music_selection.json"
         path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         self.results["music"] = payload
-        self._note("music", "done",
-                   f"{len(ranked)} candidate(s); pick: "
-                   f"{ranked[0].title if ranked else '—'} "
-                   f"(score {ranked[0].score if ranked else 0})", [str(path)])
+        note = (f"{len(usable)} usable candidate(s); pick: {usable[0].title} "
+                f"(score {usable[0].score})")
+        if rejected:
+            note += f"; {len(rejected)} rejected"
+        self._note("music", "done", note, [str(path)])
         return payload
 
     # --- stage 6: concept -------------------------------------------------- #

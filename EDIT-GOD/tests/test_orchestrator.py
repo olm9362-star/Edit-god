@@ -168,6 +168,19 @@ def test_missing_character_is_blocked_not_invented(session, media_dir):
     assert "brief" in session.stages["character"].detail
 
 
+def test_missing_music_file_is_blocked_not_recommended(session, media_dir, tmp_path):
+    args = inputs(media_dir)
+    args["music"] = [str(tmp_path / "nope.wav")]
+    result = session.run(**args)
+    assert result["stages"]["music"] == "blocked"
+    detail = session.stages["music"].detail
+    assert "file not found" in detail
+    assert result["results"]["music"]["recommended"] is None
+    assert result["results"]["music"]["rejected"]
+    # the timeline still gets built from the reference tempo grid
+    assert result["stages"]["timeline"] == "done"
+
+
 def test_stage_report_is_readable(session, media_dir):
     session.run(**inputs(media_dir))
     text = session.stage_report()

@@ -61,7 +61,19 @@ class Candidate:
             "reasons": self.reasons, "warnings": self.warnings,
             "measured": self.measured,
             "measured_available": bool(self.measured),
+            "usable": self.usable,
         }
+
+    @property
+    def usable(self) -> bool:
+        """True only when this candidate can actually be used as the music bed.
+
+        A file that does not exist (or failed analysis) is still listed so the
+        user can see what was attempted, but it must never be recommended.
+        """
+        if any(w.startswith(("file not found", "analysis failed")) for w in self.warnings):
+            return False
+        return bool(self.measured) or bool(self.url)
 
 
 def is_media_file(path: str | Path) -> bool:

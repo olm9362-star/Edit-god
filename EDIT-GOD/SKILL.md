@@ -149,6 +149,11 @@ python scripts/edit_god.py run \
   `preset`, codecs) are applied to `settings.media`; every other key is creative
   direction (`grade`, `shake`, `flash_share`, `effect_bundle`, `duration`,
   `intensity_curve`, `climax_position`).
+* `quality_check.py` works with or without `--timeline`: without a plan it grades
+  the file against its own probe and marks plan-dependent checks
+  (`cut_accuracy`, `beat_sync`) as not-applicable instead of failing them.
+* A `--music` file that does not exist is reported as `blocked` with the reason;
+  it is never ranked or announced as the chosen track.
 * A requested `duration` is clamped to 2.5–90 s and snapped by the beat grid; the
   plan records `duration_note` when the delivered length differs from the request.
 

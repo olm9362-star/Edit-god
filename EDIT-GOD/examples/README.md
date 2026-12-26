@@ -20,6 +20,21 @@ Produces:
 The visuals are test patterns, not art: the point is that every number the tool
 reports about them is true and reproducible.
 
+## `quickstart.sh`
+
+The stage-by-stage tour: doctor → demo media → analysis → creator DNA → timeline
+→ render → quality report → memory. Same commands you would run on real footage,
+only the paths differ.
+
+```bash
+bash examples/quickstart.sh                # 540x960, renders ~8 s of video
+bash examples/quickstart.sh --no-render    # stops after the timeline (fastest)
+bash examples/quickstart.sh --hd           # 1080x1920 @ 30 fps
+```
+
+Output lands in `workspace/quickstart/` (timeline, `edit.mp4`, `qc/`) plus
+`workspace/profiles/demo.json` and the memory file.
+
 ## `run_demo.sh`
 
 One command that walks the entire skill: assets → analysis → profile → timeline →

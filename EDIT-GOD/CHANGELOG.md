@@ -73,6 +73,16 @@ test suite; nothing is a stub.
 - An invalid session mode silently fell back to `creator`; it now raises.
 - A requested duration below 2.5 s was silently raised to 2.5 s; the plan now
   records `duration_note` and adds the adjustment to its risk list.
+- A `--music` path that does not exist was ranked and announced as the pick;
+  unusable candidates (`Candidate.usable == False`) are now rejected, the music
+  stage reports `blocked` with the reason and the timeline falls back to the
+  reference tempo grid.
+- `quality_check.py` without `--timeline` graded the file against a 0x0 stub and
+  reported a false format failure; it now probes the render, scores it against
+  its own format, and marks plan-dependent checks (`cut_accuracy`, `beat_sync`)
+  as not-applicable (weight 0, `has_plan=False`) instead of failing them.
+- Added `examples/quickstart.sh`: a tested, copy-pasteable stage-by-stage run
+  (demo media → analysis → DNA → timeline → render → QC → memory).
 
 ### Notes
 - ffprobe is optional: probing falls back to parsing `ffmpeg -i` stderr.

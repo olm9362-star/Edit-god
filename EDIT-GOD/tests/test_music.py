@@ -21,6 +21,16 @@ def test_analyse_local_reports_missing_files(tmp_path):
     candidates = music.analyse_local([tmp_path / "nope.wav"])
     assert candidates[0].warnings
     assert candidates[0].measured == {}
+    assert candidates[0].usable is False
+    assert candidates[0].to_dict()["usable"] is False
+
+
+def test_usable_flag_marks_real_audio(media_dir):
+    candidate = music.analyse_local([media_dir["music"]])[0]
+    assert candidate.usable is True
+    external = music.external_candidate("Track", url="https://sound.example/x",
+                                        source="sound.example")
+    assert external.usable is True
 
 
 def test_rank_prefers_bpm_and_duration_fit(media_dir):
