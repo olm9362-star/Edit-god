@@ -1,0 +1,111 @@
+{
+  "schema": "editgod.creator_dna.v1",
+  "id": "demo-reference",
+  "name": "demo reference (measured)",
+  "creator": "demo-reference",
+  "notes": "",
+  "created_at": "2026-12-26T17:13:50+00:00",
+  "updated_at": "2026-12-26T17:13:50+00:00",
+  "verified": true,
+  "references": [
+    {
+      "kind": "video",
+      "path": "/home/user/Edit-god/EDIT-GOD/workspace/demo_assets/reference_edit.mp4",
+      "duration": 4.2,
+      "analyzed_at": "2026-12-26T17:06:27+00:00",
+      "method": "editgod analyzer",
+      "report": "EDIT-GOD/workspace/demo_assets/ref2/analysis.json"
+    }
+  ],
+  "pacing": {
+    "cuts_per_second": 2.143,
+    "median_shot": 0.5,
+    "label": "fast",
+    "shortest_shot": 0.125,
+    "longest_shot": 0.5
+  },
+  "shake": {
+    "mean": 0.0,
+    "max": 0.0,
+    "shots_with_shake": 0
+  },
+  "flashes": {
+    "per_minute": 28.24,
+    "count": 2,
+    "share_of_cuts": 0.222
+  },
+  "transitions": {
+    "hard_cut_share": 0.778,
+    "flash_share": 0.222,
+    "blend_share": 0.0,
+    "spike_share": 0.0
+  },
+  "colour": {
+    "labels": [
+      "dark",
+      "vivid",
+      "cool",
+      "high-contrast"
+    ],
+    "mean_luma": 65.02,
+    "mean_saturation": 0.703,
+    "warmth": -0.055,
+    "palette": [
+      "#2c1969",
+      "#0d2819",
+      "#6a1a2c",
+      "#67194f",
+      "#685018",
+      "#193968"
+    ]
+  },
+  "camera": {
+    "whip_shots": 0,
+    "speed_ramp_shots": 0
+  },
+  "music": {
+    "bpm": 120.19,
+    "bpm_confidence": 1.0,
+    "drop_count": 0
+  },
+  "sync": {
+    "on_beat_ratio": 0.222,
+    "median_abs_offset": 0.151
+  },
+  "structure": {
+    "intro": {
+      "avg_shot": 0.5,
+      "count": 2
+    },
+    "build": {
+      "avg_shot": 0.406,
+      "count": 4
+    },
+    "climax": {
+      "avg_shot": 0.375,
+      "count": 3
+    },
+    "outro": {
+      "avg_shot": 0.5,
+      "count": 1
+    }
+  },
+  "signature": [
+    "2.143 cuts/s \u2192 fast pacing",
+    "light camera shake (mean 0.0)",
+    "28.24 flashes/min",
+    "colour: dark, vivid, cool, high-contrast",
+    "dominant transition: hard_cut",
+    "22% of cuts on beat"
+  ],
+  "provenance": {
+    "sources": [
+      "/home/user/Edit-god/EDIT-GOD/workspace/demo_assets/reference_edit.mp4"
+    ],
+    "methods": [
+      "pixel+histogram",
+      "phase-correlation translation series; shake = oscillation with low net travel"
+    ],
+    "limitations": []
+  }
+}

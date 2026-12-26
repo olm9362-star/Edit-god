@@ -1,0 +1,29 @@
+# EDIT GOD runtime output — everything generated lives under workspace/
+workspace/
+EDIT-GOD/workspace/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# media byproducts
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+!EDIT-GOD/examples/assets/**
+
+# OS
+.DS_Store
+Thumbs.db

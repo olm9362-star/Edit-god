@@ -1,0 +1,7 @@
+# Everything the strictest analysis path can use. All are optional: the skill
+# degrades gracefully and reports what it skipped.
+imageio-ffmpeg>=0.4.9   # ships a static ffmpeg binary — handy in containers
+opencv-python>=4.8      # not required; reserved for future optical-flow work
+PyYAML>=6.0             # nicer YAML parsing (built-in fallback otherwise)
+pytesseract>=0.3.10     # OCR for on-screen text detection
+Pillow>=9.0

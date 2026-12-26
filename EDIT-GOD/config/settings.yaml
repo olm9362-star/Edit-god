@@ -1,0 +1,59 @@
+# EDIT GOD — settings
+# Every value here is read by core/config.py. Copy this file to
+# config/settings.local.yaml to override without touching the tracked defaults,
+# or point --settings at your own file.
+
+version: 1
+workspace_root: workspace      # where sessions, renders and artifacts are written
+mode_default: creator          # analyst | creator | godmode | experimental
+
+media:                         # delivery format of the rendered edit
+  target_aspect: "9:16"
+  width: 1080
+  height: 1920
+  fps: 30
+  video_codec: libx264
+  crf: 18                      # 16-20 = high quality; 23 = smaller files
+  preset: medium               # ultrafast .. veryslow
+  pix_fmt: yuv420p
+  audio_codec: aac
+  audio_bitrate: 192k
+  audio_sample_rate: 48000
+
+analysis:                      # universal video analyzer
+  sample_width: 96             # frames are downscaled before measuring (fast + stable)
+  sample_fps: 8.0
+  scene_threshold: 0.32
+  min_shot_seconds: 0.18
+  max_keyframes: 24
+  palette_colors: 6
+
+audio:                         # music measurement
+  analysis_sample_rate: 22050
+  onset_sensitivity: 1.0
+  min_bpm: 55
+  max_bpm: 200
+  beat_quantize: 0.02
+
+timeline:                      # edit director defaults
+  min_shot_seconds: 0.22
+  max_shot_seconds: 3.2
+  beat_snap_tolerance: 0.06
+  intensity_curve: arc         # arc | steady | wave | rising | front_loaded
+  hook_seconds: 2.0
+  climax_position: 0.72
+  outro_seconds: 1.6
+
+quality:                       # quality control thresholds
+  min_score_to_ship: 72
+  max_flash_hz: 3.0            # photosensitivity guard (flashes per second)
+  max_black_seconds: 0.35
+  loudness_target_lufs: -14.0
+  sync_tolerance_ms: 80
+  cut_tolerance: 0.12
+  max_retries: 2
+
+safety:                        # non-negotiable honesty rules
+  reject_fabricated_metrics: true
+  require_sources_for_trends: true
+  preserve_sources: true

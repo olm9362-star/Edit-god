@@ -1,0 +1,8 @@
+# virtualenvs and caches (the skill's own .gitignore covers EDIT-GOD/)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

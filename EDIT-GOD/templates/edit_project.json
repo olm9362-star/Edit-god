@@ -1,0 +1,68 @@
+{
+  "_comment": "EDIT GOD project input. Copy, fill what you know, leave the rest null and the tool will ask or default. Run: python scripts/edit_god.py run --project this_file.json (or wire the fields into the CLI flags).",
+  "schema": "editgod.project.v1",
+  "title": "Gojo — cold climax edit",
+  "mode": "godmode",
+  "style_mode": "style_match",
+  "duration": 16.0,
+  "reference": {
+    "video": "workspace/demo_assets/reference_edit.mp4",
+    "notes": "the user's reference edit; analysed by scripts/analyze_video.py"
+  },
+  "creators": [
+    {
+      "name": "Matu",
+      "profile": "profiles/creators/matu.json",
+      "weight": 1.0,
+      "evidence": "clip provided by the user on 2026-12-26"
+    }
+  ],
+  "character": {
+    "name": "Gojo",
+    "traits": ["space", "energy", "anime"],
+    "brief": "the untouchable strongest — calm, then explosive",
+    "angle": "the moment he stops joking",
+    "grade": null,
+    "facts": [
+      {"fact": "user wants the blue/space read", "source": "user brief", "confidence": "user_provided"}
+    ]
+  },
+  "sources": [
+    "workspace/demo_assets/sources/wide-dark.mp4",
+    "workspace/demo_assets/sources/hero-blue.mp4",
+    "workspace/demo_assets/sources/impact-red.mp4"
+  ],
+  "split_long_videos_into_shots": false,
+  "music": {
+    "files": ["workspace/demo_assets/sources/music_120bpm.wav"],
+    "target_bpm": 120,
+    "licence": "user_owned",
+    "external_candidates": []
+  },
+  "direction_overrides": {
+    "grade": "cold",
+    "intensity_curve": "arc",
+    "climax_position": 0.72,
+    "hook_seconds": 1.6,
+    "shake": 0.55,
+    "flash_share": 0.15,
+    "effect_bundle": "anime_hyperkinetic",
+    "text": [
+      {"text": "GOJO", "at": 0.4, "until": 2.0},
+      {"text": "SATORU", "at": 10.4, "until": 12.0}
+    ]
+  },
+  "delivery": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "crf": 18,
+    "loudness_target_lufs": -14.0,
+    "max_flash_hz": 3.0
+  },
+  "quality_gate": {
+    "min_score_to_ship": 72,
+    "auto_revise": true,
+    "max_retries": 2
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "_comment": "Creator DNA template. Numbers must come from a real analysis (scripts/analyze_video.py → profile --analyze). Anything you cannot measure stays null and the profile stays verified:false.",
+  "schema": "editgod.creator_dna.v1",
+  "id": "editor-slug",
+  "name": "Editor reference",
+  "creator": "Editor name",
+  "notes": "one representative clip, analysed 2026-12-26",
+  "created_at": "2026-12-26T00:00:00+00:00",
+  "updated_at": "2026-12-26T00:00:00+00:00",
+  "verified": false,
+  "references": [
+    {
+      "kind": "video",
+      "path": "workspace/refs/editor/analysis.json",
+      "duration": null,
+      "analyzed_at": null,
+      "method": "editgod analyzer",
+      "report": "workspace/refs/editor/analysis.json"
+    }
+  ],
+  "pacing": {
+    "cuts_per_second": null,
+    "median_shot": null,
+    "shortest_shot": null,
+    "longest_shot": null,
+    "label": null
+  },
+  "shake": {"mean": null, "max": null, "shots_with_shake": null},
+  "flashes": {"per_minute": null, "count": null, "share_of_cuts": null},
+  "transitions": {
+    "hard_cut_share": null,
+    "flash_share": null,
+    "blend_share": null,
+    "spike_share": null
+  },
+  "colour": {"labels": [], "mean_luma": null, "mean_saturation": null, "warmth": null, "palette": []},
+  "camera": {"whip_shots": null, "speed_ramp_shots": null},
+  "music": {"bpm": null, "bpm_confidence": null, "drop_count": null},
+  "sync": {"on_beat_ratio": null, "median_abs_offset": null},
+  "structure": {
+    "intro": {"avg_shot": null, "count": 0},
+    "build": {"avg_shot": null, "count": 0},
+    "climax": {"avg_shot": null, "count": 0},
+    "outro": {"avg_shot": null, "count": 0}
+  },
+  "signature": [],
+  "provenance": {"sources": [], "methods": [], "limitations": []}
+}
