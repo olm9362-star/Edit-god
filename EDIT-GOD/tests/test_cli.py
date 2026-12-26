@@ -319,6 +319,17 @@ def test_olhar_reads_a_local_edit_and_builds_dna(tmp_path, media_dir):
     assert saved["provenance"]["sources"]
 
 
+def test_olhar_nome_names_the_profile_file(tmp_path, media_dir):
+    """`--nome` must decide the saved file name, so the printed path is usable."""
+    profiles = tmp_path / "profiles"
+    result = run("olhar.py", str(media_dir["reference"]), "--perfil-dir", str(profiles),
+                 "--workspace", str(tmp_path / "ws"), "--nome", "Edit do Rep", "--json")
+    assert result.returncode == 0, result.stderr[-600:]
+    payload = json.loads(result.stdout)
+    assert Path(payload["profile"]).name == "edit-do-rep.json"
+    assert Path(payload["profile"]).exists()
+
+
 def test_olhar_missing_target_is_explained(tmp_path):
     result = run("olhar.py", str(tmp_path / "nada"), "--workspace", str(tmp_path / "ws"))
     assert result.returncode == 4

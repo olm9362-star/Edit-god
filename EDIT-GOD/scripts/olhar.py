@@ -149,6 +149,10 @@ def analyse_and_profile(video: Path, out_dir: Path, settings: dict,
     report = analysis.analyze(video, out_dir, options, settings=settings)
     profile = style_profile.from_analysis(
         report, name=name or f"{video.stem} (measured)", creator=video.stem)
+    if name:
+        # --nome also decides the file name, so the printed path is predictable
+        slug = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-") or "profile"
+        profile["id"] = slug
     problems = style_profile.validate(profile)
     if problems:
         raise ValueError("measured profile is invalid: " + "; ".join(problems))
