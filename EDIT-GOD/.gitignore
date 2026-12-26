@@ -34,3 +34,7 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# entrega/: mídia que o usuário ESCOLHE compartilhar (vai para o Git de propósito)
+!entrega/
+!entrega/**
