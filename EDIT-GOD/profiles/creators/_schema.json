@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://editgod.local/schemas/creator_dna.json",
+  "title": "EDIT GOD Creator DNA profile",
+  "type": "object",
+  "required": ["schema", "id", "name", "verified", "provenance"],
+  "properties": {
+    "schema": {"const": "editgod.creator_dna.v1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "name": {"type": "string", "minLength": 1},
+    "creator": {"type": ["string", "null"]},
+    "notes": {"type": "string"},
+    "created_at": {"type": "string"},
+    "updated_at": {"type": "string"},
+    "verified": {
+      "type": "boolean",
+      "description": "true only when the numbers come from an analysis with a recorded source"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {"type": "string"},
+          "path": {"type": "string"},
+          "duration": {"type": ["number", "null"]},
+          "analyzed_at": {"type": ["string", "null"]},
+          "method": {"type": "string"},
+          "report": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "pacing": {
+      "type": "object",
+      "properties": {
+        "cuts_per_second": {"type": ["number", "null"], "minimum": 0},
+        "median_shot": {"type": ["number", "null"], "minimum": 0},
+        "shortest_shot": {"type": ["number", "null"]},
+        "longest_shot": {"type": ["number", "null"]},
+        "label": {"type": ["string", "null"], "enum": ["hyper-kinetic", "fast", "medium", "slow", null]}
+      }
+    },
+    "shake": {
+      "type": "object",
+      "properties": {
+        "mean": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "max": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "shots_with_shake": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "flashes": {
+      "type": "object",
+      "properties": {
+        "per_minute": {"type": ["number", "null"], "minimum": 0},
+        "count": {"type": ["integer", "null"], "minimum": 0},
+        "share_of_cuts": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      }
+    },
+    "transitions": {
+      "type": "object",
+      "properties": {
+        "hard_cut_share": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "flash_share": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "blend_share": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "spike_share": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      }
+    },
+    "colour": {
+      "type": "object",
+      "properties": {
+        "labels": {"type": "array", "items": {"type": "string"}},
+        "mean_luma": {"type": ["number", "null"], "minimum": 0, "maximum": 255},
+        "mean_saturation": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "warmth": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
+        "palette": {"type": "array", "items": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}}
+      }
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "whip_shots": {"type": ["integer", "null"], "minimum": 0},
+        "speed_ramp_shots": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "music": {
+      "type": "object",
+      "properties": {
+        "bpm": {"type": ["number", "null"], "minimum": 0, "maximum": 400},
+        "bpm_confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "drop_count": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "sync": {
+      "type": "object",
+      "properties": {
+        "on_beat_ratio": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "median_abs_offset": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "structure": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "avg_shot": {"type": ["number", "null"]},
+          "count": {"type": ["integer", "null"]}
+        }
+      }
+    },
+    "signature": {"type": "array", "items": {"type": "string"}},
+    "provenance": {
+      "type": "object",
+      "required": ["sources", "methods"],
+      "properties": {
+        "sources": {"type": "array", "items": {"type": "string"}},
+        "methods": {"type": "array", "items": {"type": "string"}},
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "fusion": {"type": "array"},
+        "evolved_from": {"type": ["string", "null"]},
+        "adjustments": {"type": "object"}
+      }
+    }
+  }
+}

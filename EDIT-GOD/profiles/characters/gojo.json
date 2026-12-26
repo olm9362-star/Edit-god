@@ -1,0 +1,66 @@
+{
+  "schema": "editgod.character.v1",
+  "id": "gojo",
+  "name": "Gojo",
+  "brief": "the untouchable strongest — calm, then explosive",
+  "traits": [
+    "space",
+    "energy",
+    "anime",
+    "hero"
+  ],
+  "facts": [
+    {
+      "fact": "creative direction supplied by the user for Gojo",
+      "source": "user request (creative direction, not canon verification)",
+      "confidence": "user_provided"
+    }
+  ],
+  "palette": [
+    "#050b1a",
+    "#1b3f8b",
+    "#8fd3ff",
+    "#0a1030",
+    "#2f6bff",
+    "#ffe066",
+    "#101826",
+    "#3b7dd8",
+    "#ffd166",
+    "#0b1320",
+    "#2b6cb0",
+    "#f2c14e"
+  ],
+  "grade": "cold",
+  "motion": 0.712,
+  "effects": [
+    "rgb_split",
+    "zoom_drift",
+    "glow",
+    "zoom_pulse",
+    "motion_blur",
+    "light_leak",
+    "shake_impact"
+  ],
+  "mood": [
+    "vast",
+    "otherworldly",
+    "explosive",
+    "stylised",
+    "determined"
+  ],
+  "symbols": [
+    "infinity",
+    "six eyes"
+  ],
+  "music_energy": 0.813,
+  "angle": "the instant he stops joking",
+  "reasoning": [
+    "trait 'space' → grade cold, motion 0.5, effects rgb_split, zoom_drift, glow",
+    "trait 'energy' → grade neon, motion 0.9, effects zoom_pulse, motion_blur, glow",
+    "trait 'anime' → grade anime, motion 0.75, effects zoom_pulse, rgb_split, light_leak",
+    "trait 'hero' → grade cinematic, motion 0.7, effects shake_impact, glow, zoom_pulse",
+    "preset: artistic direction only — no canon facts are asserted"
+  ],
+  "confidence": 0.83,
+  "verified": false
+}

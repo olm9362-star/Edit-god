@@ -1,0 +1,59 @@
+{
+  "schema": "editgod.character.v1",
+  "id": "goku",
+  "name": "Goku",
+  "brief": "pure momentum and joy of the fight",
+  "traits": [
+    "energy",
+    "hero",
+    "speed"
+  ],
+  "facts": [
+    {
+      "fact": "creative direction supplied by the user for Goku",
+      "source": "user request (creative direction, not canon verification)",
+      "confidence": "user_provided"
+    }
+  ],
+  "palette": [
+    "#0a1030",
+    "#2f6bff",
+    "#ffe066",
+    "#0b1320",
+    "#2b6cb0",
+    "#f2c14e",
+    "#07121f",
+    "#27c2ff",
+    "#ffffff"
+  ],
+  "grade": "neon",
+  "motion": 0.825,
+  "effects": [
+    "zoom_pulse",
+    "motion_blur",
+    "glow",
+    "shake_impact",
+    "whip_pan",
+    "afterimage",
+    "shake_directional"
+  ],
+  "mood": [
+    "explosive",
+    "determined",
+    "kinetic"
+  ],
+  "symbols": [
+    "ki",
+    "aura"
+  ],
+  "music_energy": 0.886,
+  "angle": "the first transformation beat",
+  "reasoning": [
+    "trait 'energy' → grade neon, motion 0.9, effects zoom_pulse, motion_blur, glow",
+    "trait 'hero' → grade cinematic, motion 0.7, effects shake_impact, glow, zoom_pulse",
+    "trait 'speed' → grade neon, motion 0.95, effects whip_pan, afterimage, shake_directional",
+    "preset: artistic direction only — no canon facts are asserted"
+  ],
+  "confidence": 0.71,
+  "verified": false
+}

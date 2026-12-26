@@ -1,0 +1,62 @@
+# Effect parameter bundles.
+#
+# A bundle is a named set of parameter overrides the timeline builder merges into
+# the effects it chooses. Select one with `direction.effect_bundle` (or the
+# `--override effect_bundle=anime_hyperkinetic` CLI flag).
+#
+# Only effects that exist in core/effects.py are allowed here; unknown names are
+# ignored with a warning so a typo never breaks a render silently.
+
+bundles:
+  clean:
+    description: "Editorial clarity: cuts and grade carry the edit, effects stay quiet"
+    params:
+      shake_impact: {decay: 9.0, scale: 0.6}
+      grain: {scale: 0.3}
+      zoom_pulse: {amount: 0.6, decay: 9.0}
+    extra: [sharpen]
+
+  anime_hyperkinetic:
+    description: "Anime edit grammar: snap zooms, hard shakes, RGB split on every accent"
+    params:
+      shake_impact: {decay: 5.5, freq: 16.0, scale: 1.25}
+      zoom_pulse: {amount: 1.4, decay: 6.0}
+      rgb_split: {scale: 1.2}
+      glow: {}
+      motion_blur: {}
+    extra: [afterimage]
+
+  dark_impact:
+    description: "Heavy, low-key impacts with long decays and film texture"
+    params:
+      shake_impact: {decay: 3.5, freq: 9.0, scale: 1.4}
+      grain: {scale: 1.0}
+      vignette: {}
+      flash: {duration: 0.05, strength: 0.7}
+    extra: [letterbox]
+
+  golden_drama:
+    description: "Warm, regal, slow-burning: glow and leaks instead of strobes"
+    params:
+      glow: {}
+      light_leak: {hue: 28}
+      zoom_drift: {amount: 0.18}
+      grain: {scale: 0.5}
+    extra: [bloom_soft]
+
+  glitch_tech:
+    description: "Digital decay: RGB tears, rolling glitch, chromatic aberration"
+    params:
+      glitch: {rate: 1.6}
+      rgb_split: {scale: 1.5}
+      chromatic: {}
+      grain: {scale: 0.7}
+    extra: [motion_blur]
+
+# Style labels the builder can use when no explicit bundle is chosen.
+auto_bundle_by_label:
+  anime: anime_hyperkinetic
+  neon: glitch_tech
+  dark: dark_impact
+  warm: golden_drama
+  cinematic: clean

@@ -1,0 +1,40 @@
+# EDIT GOD runtime output — everything generated lives under workspace/
+workspace/
+EDIT-GOD/workspace/
+
+# downloaded static ffmpeg (scripts/get_ffmpeg.py → ~165 MB, never committed)
+tools/
+
+# the inbox: media the user drops in is read locally, never committed
+entrada/*
+!entrada/LEIA-ME.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# media byproducts
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+!EDIT-GOD/examples/assets/**
+
+# OS
+.DS_Store
+Thumbs.db
+
+# entrega/: mídia que o usuário ESCOLHE compartilhar (vai para o Git de propósito)
+!entrega/
+!entrega/**

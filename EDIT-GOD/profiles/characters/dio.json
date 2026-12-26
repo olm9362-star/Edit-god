@@ -1,0 +1,60 @@
+{
+  "schema": "editgod.character.v1",
+  "id": "dio",
+  "name": "DIO",
+  "brief": "theatrical, regal, overwhelming",
+  "traits": [
+    "dourado",
+    "dramatic",
+    "villain"
+  ],
+  "facts": [
+    {
+      "fact": "creative direction supplied by the user for DIO",
+      "source": "user request (creative direction, not canon verification)",
+      "confidence": "user_provided"
+    }
+  ],
+  "palette": [
+    "#1a1206",
+    "#c8a24a",
+    "#fff3cf",
+    "#0d0d12",
+    "#8f1d2c",
+    "#f2e5c8",
+    "#0b0810",
+    "#4a121f",
+    "#c9a227"
+  ],
+  "grade": "warm",
+  "motion": 0.606,
+  "effects": [
+    "glow",
+    "light_leak",
+    "grain",
+    "flash",
+    "zoom_pulse",
+    "shake_impact",
+    "rgb_split"
+  ],
+  "mood": [
+    "regal",
+    "dramatic",
+    "operatic",
+    "menacing"
+  ],
+  "symbols": [
+    "stopped time",
+    "gold"
+  ],
+  "music_energy": 0.744,
+  "angle": "the moment he believes he has won",
+  "reasoning": [
+    "trait 'dourado' → grade warm, motion 0.55, effects glow, light_leak, grain",
+    "trait 'dramatic' → grade high_contrast, motion 0.6, effects flash, zoom_pulse, shake_impact",
+    "trait 'villain' → grade dark, motion 0.65, effects flash, rgb_split, grain",
+    "preset: artistic direction only — no canon facts are asserted"
+  ],
+  "confidence": 0.71,
+  "verified": false
+}

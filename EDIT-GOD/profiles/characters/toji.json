@@ -1,0 +1,54 @@
+{
+  "schema": "editgod.character.v1",
+  "id": "toji",
+  "name": "Toji",
+  "brief": "no cursed energy, pure physical violence",
+  "traits": [
+    "dark",
+    "brutal",
+    "sombrio"
+  ],
+  "facts": [
+    {
+      "fact": "creative direction supplied by the user for Toji",
+      "source": "user request (creative direction, not canon verification)",
+      "confidence": "user_provided"
+    }
+  ],
+  "palette": [
+    "#0b0f14",
+    "#1c2530",
+    "#6b1d24",
+    "#120a0a",
+    "#8a1414",
+    "#f0d8b0"
+  ],
+  "grade": "dark",
+  "motion": 0.65,
+  "effects": [
+    "grain",
+    "vignette",
+    "shake_impact",
+    "flash",
+    "sharpen"
+  ],
+  "mood": [
+    "tense",
+    "heavy",
+    "aggressive"
+  ],
+  "symbols": [
+    "chain",
+    "knife"
+  ],
+  "music_energy": 0.772,
+  "angle": "the silent approach before the first hit",
+  "reasoning": [
+    "trait 'dark' → grade dark, motion 0.6, effects grain, vignette, shake_impact",
+    "trait 'brutal' → grade high_contrast, motion 0.85, effects shake_impact, flash, sharpen",
+    "trait 'sombrio' → grade dark, motion 0.6, effects grain, vignette",
+    "preset: artistic direction only — no canon facts are asserted"
+  ],
+  "confidence": 0.71,
+  "verified": false
+}

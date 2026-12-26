@@ -1,0 +1,106 @@
+{
+  "schema": "editgod.modules.v1",
+  "version": "1.0.0",
+  "notes": "Machine-readable map of the eleven EDIT GOD modules. 'core' lists the implementing Python modules; 'cli' the user-facing entrypoints; 'needs' what the module cannot produce on its own.",
+  "modules": {
+    "video_analyzer": {
+      "file": "modules/video_analyzer.md",
+      "purpose": "Measure shots, pacing, camera, flashes, colour, audio and cut-beat sync",
+      "core": ["analysis", "media", "scenes", "motion", "audio"],
+      "cli": ["scripts/analyze_video.py", "scripts/detect_scenes.py", "scripts/detect_beats.py", "scripts/extract_frames.py"],
+      "outputs": ["analysis.json", "analysis.md", "frames/", "contact_sheet.jpg"],
+      "needs": ["ffmpeg"],
+      "optional": ["numpy", "pytesseract + pillow (OCR)"]
+    },
+    "creator_discovery": {
+      "file": "modules/creator_discovery.md",
+      "purpose": "Learn the user's references without inventing style claims",
+      "core": ["memory", "style_profile", "orchestrator"],
+      "cli": ["scripts/edit_god.py profile", "scripts/edit_god.py memory"],
+      "outputs": ["profiles/creators/*.json", "memory/creators"],
+      "needs": ["a reference video, or a fetch tool plus a source URL"],
+      "optional": []
+    },
+    "creator_dna": {
+      "file": "modules/creator_dna.md",
+      "purpose": "Reusable measured style profiles: match, evolve, fuse, original",
+      "core": ["style_profile"],
+      "cli": ["scripts/edit_god.py profile"],
+      "outputs": ["profiles/creators/<id>.json"],
+      "needs": ["analysis.json from a real reference"],
+      "optional": []
+    },
+    "character_intelligence": {
+      "file": "modules/character_intelligence.md",
+      "purpose": "Turn a subject/topic brief into palette, motion and effect direction",
+      "core": ["character"],
+      "cli": ["scripts/edit_god.py profile --character"],
+      "outputs": ["profiles/characters/<id>.json"],
+      "needs": ["a brief (name + traits)"],
+      "optional": ["sourced facts with URLs"]
+    },
+    "trend_hunter": {
+      "file": "modules/trend_hunter.md",
+      "purpose": "Sourced, dated trend research with no invented statistics",
+      "core": ["research"],
+      "cli": ["scripts/edit_god.py research"],
+      "outputs": ["research/ledger.json", "research/ledger.md"],
+      "needs": ["a web search/fetch tool in the session, or user-supplied links"],
+      "optional": []
+    },
+    "virality_engine": {
+      "file": "modules/virality_engine.md",
+      "purpose": "Structural review of hook, retention, impact, shareability, platform fit",
+      "core": ["virality"],
+      "cli": ["scripts/quality_check.py"],
+      "outputs": ["artifacts/quality/virality.md"],
+      "needs": ["an executed timeline"],
+      "optional": ["beat grid"]
+    },
+    "music_finder": {
+      "file": "modules/music_finder.md",
+      "purpose": "Measure and rank music against the concept; record licence caveats",
+      "core": ["music", "audio"],
+      "cli": ["scripts/detect_beats.py", "scripts/edit_god.py music"],
+      "outputs": ["music_selection.json"],
+      "needs": ["local audio files for real measurement"],
+      "optional": ["sourced research entries for external candidates"]
+    },
+    "effects_master": {
+      "file": "modules/effects_master.md",
+      "purpose": "22 renderable effect builders, 12 grades, 40 transitions",
+      "core": ["effects"],
+      "cli": ["scripts/apply_effects.py"],
+      "outputs": ["filtergraphs", "rendered clips"],
+      "needs": ["ffmpeg with the required filters"],
+      "optional": []
+    },
+    "edit_director": {
+      "file": "modules/edit_director.md",
+      "purpose": "Decide the cut and write an executable timeline",
+      "core": ["creative_engine", "timeline"],
+      "cli": ["scripts/create_timeline.py", "scripts/edit_god.py run"],
+      "outputs": ["plan.json", "plan.md", "timeline.json"],
+      "needs": ["source footage", "a tempo grid or bpm"],
+      "optional": ["creator DNA", "character brief", "memory"]
+    },
+    "video_engine": {
+      "file": "modules/video_engine.md",
+      "purpose": "Render MP4 in three passes with verified audio and geometry",
+      "core": ["render", "ffmpeg"],
+      "cli": ["scripts/render_video.py"],
+      "outputs": ["final.mp4", "render_log.json"],
+      "needs": ["ffmpeg + libx264"],
+      "optional": ["music bed"]
+    },
+    "creator_memory": {
+      "file": "modules/creator_memory.md",
+      "purpose": "Persistent, editable preferences learned from explicit feedback",
+      "core": ["memory"],
+      "cli": ["scripts/edit_god.py memory"],
+      "outputs": ["memory/memory.json"],
+      "needs": [],
+      "optional": []
+    }
+  }
+}
