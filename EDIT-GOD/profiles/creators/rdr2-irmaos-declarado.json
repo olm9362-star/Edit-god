@@ -1,0 +1,102 @@
+{
+  "schema": "editgod.creator_dna.v1",
+  "id": "rdr2-irmaos-declarado",
+  "name": "refer\u00eancia RDR2 (declarada pelo Claude, n\u00e3o medida aqui)",
+  "creator": null,
+  "notes": "Estilo descrito por outro agente a partir da edit de refer\u00eancia que o usu\u00e1rio enviou a ele. N\u00c3O foi medido por este reposit\u00f3rio: n\u00e3o recebi o v\u00eddeo. O que veio da descri\u00e7\u00e3o: 21 s de conte\u00fado, abertura com zoom/desfoque/tremida, plano parado com texto grande de 3 a 7,5 s, tirada de cortes a cada 0,85 s de 7,5 a 12,7 s, a\u00e7\u00e3o com borr\u00e3o de movimento at\u00e9 21 s, fecho escurecendo com assinatura. O que N\u00c3O sei: BPM, cor exata, tipo de transi\u00e7\u00e3o dominante.",
+  "created_at": "2026-12-26T18:08:13+00:00",
+  "updated_at": "2026-12-26T18:08:13+00:00",
+  "verified": false,
+  "references": [
+    {
+      "kind": "verbal-report",
+      "path": "chat: tabela de tempos do Claude",
+      "duration": 21.0,
+      "analyzed_at": null,
+      "method": "relato de outro agente (sem arquivo)",
+      "report": null
+    }
+  ],
+  "pacing": {
+    "cuts_per_second": 1.176,
+    "median_shot": 0.85,
+    "shortest_shot": 0.85,
+    "longest_shot": 4.5,
+    "label": "fast"
+  },
+  "shake": {
+    "mean": null,
+    "max": null,
+    "shots_with_shake": null
+  },
+  "flashes": {
+    "per_minute": null,
+    "count": null,
+    "share_of_cuts": null
+  },
+  "transitions": {
+    "hard_cut_share": null,
+    "flash_share": null,
+    "blend_share": null,
+    "spike_share": null
+  },
+  "colour": {
+    "labels": [],
+    "mean_luma": null,
+    "mean_saturation": null,
+    "warmth": null,
+    "palette": []
+  },
+  "camera": {
+    "whip_shots": null,
+    "speed_ramp_shots": null
+  },
+  "music": {
+    "bpm": null,
+    "bpm_confidence": null,
+    "drop_count": null
+  },
+  "sync": {
+    "on_beat_ratio": null,
+    "median_abs_offset": null
+  },
+  "structure": {
+    "intro": {
+      "avg_shot": 3.0,
+      "count": 2
+    },
+    "build": {
+      "avg_shot": 4.5,
+      "count": 1
+    },
+    "climax": {
+      "avg_shot": 0.85,
+      "count": 6
+    },
+    "outro": {
+      "avg_shot": null,
+      "count": null
+    }
+  },
+  "signature": [
+    "declared: 21 s of content, then a dark fade with the signature",
+    "declared: opening 0-3 s has zoom, blur and shake",
+    "declared: one held close-up 3-7.5 s carrying big on-screen text",
+    "declared: 7.5-12.7 s cuts every 0.85 s (~1.18 cuts/s, fast)",
+    "declared: 12.7-21 s action with motion blur",
+    "UNKNOWN: BPM, dominant transition, colour - measure the file to fill these"
+  ],
+  "provenance": {
+    "sources": [
+      "chat: tabela de tempos relatada pelo usu\u00e1rio (Claude)"
+    ],
+    "methods": [
+      "declared by another agent - NOT measured by edit-god"
+    ],
+    "limitations": [
+      "no reference file was available to this repository",
+      "BPM/colour/transition are unknown, not zero",
+      "square (1:1) format was requested, not measured"
+    ]
+  }
+}

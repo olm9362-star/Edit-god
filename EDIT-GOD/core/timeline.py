@@ -474,8 +474,14 @@ def build(context: dict[str, Any]) -> Timeline:
                               if not element.get("role")), None)
             if index is not None:
                 text = dict(text_elements.pop(index))
-                text["at"] = float(text.get("at", 0.15))
-                text["until"] = min(duration, float(text.get("until", min(duration, 2.2))))
+                # "at" arrives as an offset inside the block; a label written for
+                # the whole edit can overshoot a short block, which would draw
+                # nothing at all (end <= start), so keep it inside the block
+                at = max(0.0, min(float(text.get("at", 0.15)),
+                                  max(0.0, duration - 0.25)))
+                text["at"] = round(at, 2)
+                text["until"] = round(min(duration, max(
+                    at + 0.25, float(text.get("until", min(duration, 2.2))))) , 2)
 
         segments.append(Segment(
             index=i, start=round(start, 3), end=end, source=source.path,
@@ -494,12 +500,23 @@ def build(context: dict[str, Any]) -> Timeline:
         place_at = focus.get("at")
         target_time = (float(place_at) if place_at is not None
                        else round(target * climax, 3))
-        chosen = next((seg for seg in segments
-                       if seg.start <= target_time < seg.end), segments[-1])
-        hold = min(chosen.duration, float(focus.get("hold") or 2.2))
-        chosen.text = {"text": str(focus["text"]), "at": 0.1, "until": round(hold, 2),
-                       "size_ratio": float(focus.get("size_ratio") or 0.075),
-                       "role": "focus phrase"}
+        hold = max(0.2, float(focus.get("hold") or 2.2))
+        end_time = target_time + hold
+        span = [seg for seg in segments if seg.end > target_time and seg.start < end_time]
+        if not span:
+            span = [next((seg for seg in segments
+                          if seg.start <= target_time < seg.end), segments[-1])]
+        size_ratio = float(focus.get("size_ratio") or 0.075)
+        # a fast cut does not mean the copy blinks: hold it across every block
+        # the phrase covers, like a held title over a run of shots
+        for seg in span:
+            at = round(max(0.0, target_time - seg.start), 2)
+            until = round(min(seg.duration, end_time - seg.start), 2)
+            if until - at < 0.2:      # never a 1-frame flash of text
+                at = round(min(at, max(0.0, seg.duration - 0.2)), 2)
+                until = round(min(seg.duration, at + 0.2), 2)
+            seg.text = {"text": str(focus["text"]), "at": at, "until": until,
+                        "size_ratio": size_ratio, "role": "focus phrase"}
 
     project = {
         "title": direction.get("title") or context.get("title") or "EDIT GOD edit",

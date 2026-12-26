@@ -77,12 +77,18 @@ palavra. A frase é interpretada por `core/nlu.py`:
 | `mesmo jeito`, `mesmas transições`, `igual a` | `style_match` medido da referência |
 | `essa música` | a faixa de `entrada/` |
 | `15 segundos`, `30s`, `1.5 minutos` | duração |
-| `vertical`, `reels`, `tiktok` / `deitado` | 1080x1920@30 / 1920x1080@30 |
+| `vertical`, `reels`, `tiktok` / `deitado` / `quadrado`, `1:1` | 1080x1920@30 / 1920x1080@30 / 1080x1080@30 |
 | `só o plano`, `sem render` | modo `creator` (timeline, sem MP4) |
 
-Flags úteis: `--ref/--musica/--clipe` (em vez da pasta), `--musica-de 62` (usa a
-faixa a partir de 1:02 e **re-mede** o beat grid naquela janela), `--frase-em 4.2`,
-`--personagem "Nome"`, `--duracao 12`, `--plano`, `--json`.
+Flags úteis: `--ref/--musica/--clipe` (em vez da pasta — e uma **pasta** nesses
+flags é expandida nos arquivos que ela contém), `--musica-de 62` (usa a faixa a
+partir de 1:02 e **re-mede** o beat grid naquela janela), `--frase "TEXTO"
+--frase-em 3 --frase-dur 4.5` (o texto fica 4,5 s na tela, atravessando vários
+planos), `--quadrado` (1080x1080), `--personagem "Nome"`, `--duracao 12`,
+`--plano`, `--json`.
+
+Texto na tela sempre sai no MP4: se o plano marcar a frase sem criar o efeito de
+tipografia, o renderizador cria — antes a frase era descartada em silêncio.
 
 Limite honesto: ele **não ouve a letra**. O trecho entre aspas vira texto na tela;
 onde ele entra no tempo é decisão explícita (`--frase-em`) ou o clímax da edição —

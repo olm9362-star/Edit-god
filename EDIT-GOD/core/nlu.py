@@ -65,6 +65,9 @@ VERTICAL_PATTERN = re.compile(
 HORIZONTAL_PATTERN = re.compile(
     r"16\s*[:x]\s*9|horizontal|deitado|youtube\s+normal|1920\s*[x×]\s*1080",
     re.IGNORECASE)
+SQUARE_PATTERN = re.compile(
+    r"1\s*[:x]\s*1|quadrad[oa]|1080\s*[x×]\s*1080|feed\s+do\s+instagram",
+    re.IGNORECASE)
 PLAN_ONLY_PATTERN = re.compile(
     r"s[óo]\s+(o\s+)?plano|sem\s+render|n[ãa]o\s+renderiza|s[óo]\s+a?\s*timeline"
     r"|plan\s+only", re.IGNORECASE)
@@ -95,7 +98,7 @@ class Brief:
     wants_style_match: bool = False
     wants_same_transitions: bool = False
     music_expected: bool = False
-    orientation: str | None = None          # "vertical" | "horizontal"
+    orientation: str | None = None          # "vertical" | "horizontal" | "square"
     mode: str | None = None                 # analyst | creator | godmode
     notes: list[str] = field(default_factory=list)
 
@@ -233,6 +236,8 @@ def parse(text: str) -> Brief:
         brief.orientation = "vertical"
     elif HORIZONTAL_PATTERN.search(brief.text):
         brief.orientation = "horizontal"
+    elif SQUARE_PATTERN.search(brief.text):
+        brief.orientation = "square"
     if PLAN_ONLY_PATTERN.search(brief.text):
         brief.mode = "creator"
     elif ANALYSE_ONLY_PATTERN.search(brief.text):

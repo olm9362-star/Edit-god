@@ -199,3 +199,62 @@ def test_describe_is_human_readable(built):
     text = built.describe()
     assert "Segment" in text or "segment" in text
     assert "HOOK" not in text or "text" in text.lower()
+
+
+# --------------------------------------------------------------------------- #
+# on-screen copy: phrases hold over a run of cuts, and text always reaches pixels
+# --------------------------------------------------------------------------- #
+def test_focus_phrase_holds_across_fast_cuts(media_dir):
+    """A phrase must stay on screen over a run of shots, not blink for one cut."""
+    context = make_context(media_dir, direction={
+        "grade": "cinematic",
+        "focus_text": {"text": "YOU'RE MY BROTHER", "at": 1.0, "hold": 2.5},
+    })
+    built = timeline.build(context)
+    carrying = [s for s in built.segments if s.text and s.text.get("role") == "focus phrase"]
+    assert len(carrying) >= 2
+    assert carrying[0].start <= 1.0 < carrying[0].end
+    assert all(s.text["text"] == "YOU'RE MY BROTHER" for s in carrying)
+    shown = sum(s.text["until"] - s.text["at"] for s in carrying)
+    assert shown == pytest.approx(2.5, abs=0.3)
+    assert all(s.text["until"] > s.text["at"] for s in carrying)
+
+
+def test_focus_phrase_defaults_to_the_climax(media_dir):
+    context = make_context(media_dir, direction={
+        "grade": "cinematic", "focus_text": {"text": "YOU'RE MY BROTHER"}})
+    built = timeline.build(context)
+    carrying = [s for s in built.segments if s.text and s.text.get("role") == "focus phrase"]
+    assert carrying
+    climax = float(built.project["climax_position"]) * built.total_duration
+    assert carrying[0].start <= climax + 0.01 <= carrying[-1].end
+
+
+def test_label_text_stays_inside_its_block(media_dir):
+    """A label written for the whole edit must not land past a short block."""
+    context = make_context(media_dir, direction={
+        "grade": "cinematic",
+        "text": [{"text": "HOOK", "at": 0.1, "until": 1.4},
+                 {"text": "CLIMAX", "at": 5.9, "until": 6.0}],
+    })
+    built = timeline.build(context)
+    assert any(seg.text for seg in built.segments)
+    for seg in built.segments:
+        if not seg.text:
+            continue
+        assert 0.0 <= seg.text["at"] < seg.duration
+        assert seg.text["until"] > seg.text["at"]
+
+
+def test_text_without_a_typography_effect_still_renders(media_dir, tmp_path):
+    """Plans may set segment text without the effect; the copy must not vanish."""
+    from core import render as render_mod
+
+    built = timeline.build(make_context(media_dir))
+    seg = built.segments[0]
+    assert seg.text
+    seg.effects = [effect for effect in seg.effects if effect.name != "typography"]
+    statements, _ = render_mod.segment_filtergraph(seg, built, tmp_path, ff=None)
+    assert "drawtext" in ";".join(statements)
+    written = tmp_path / "texts" / f"segment_{seg.index:03d}.txt"
+    assert written.read_text(encoding="utf-8") == seg.text["text"]

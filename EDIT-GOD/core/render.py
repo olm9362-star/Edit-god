@@ -26,7 +26,7 @@ from typing import Any, Callable, Sequence
 
 from . import effects
 from .ffmpeg import FFmpeg, FFmpegError, MediaInfo, even
-from .timeline import Segment, Timeline
+from .timeline import EffectSpec, Segment, Timeline
 
 INTERMEDIATE_CRF = 16
 
@@ -102,7 +102,28 @@ def segment_filtergraph(seg: Segment, timeline: Timeline, workdir: Path,
     current = "[vbase]"
     ctx_base = effects.EffectContext(width=width, height=height, fps=fps,
                                      duration=duration, intensity=seg.intensity)
-    for position, spec in enumerate(seg.effects):
+
+    # On-screen text only reaches the pixels through a typography effect. A plan
+    # may set seg.text without one (a focus phrase, a title), so add it here
+    # instead of silently dropping the copy.
+    planned = list(seg.effects)
+    if seg.text and not any(spec.name == "typography" for spec in planned):
+        planned.append(EffectSpec(name="typography", params={}))
+    typed_specs: list[EffectSpec] = []
+    for spec in planned:
+        params = dict(spec.params)
+        if spec.name == "typography" and seg.text:
+            # the copy owns the timing: the effect only decides how it is drawn
+            size = int(max(24, float(seg.text.get("size_ratio") or 0.072) * width))
+            params.update({
+                "textfile": str(write_text_asset(workdir, seg, seg.text)),
+                "at": float(seg.text.get("at") or params.get("at", 0.0)),
+                "until": float(seg.text.get("until") or params.get("until", duration)),
+                "size": int(params.get("size") or size),
+            })
+        typed_specs.append(EffectSpec(name=spec.name, params=params))
+
+    for position, spec in enumerate(typed_specs):
         fragments = effects.fragments(spec.name, ctx_base, spec.params)
         if not fragments:
             continue

@@ -30,6 +30,7 @@ from scripts._bootstrap import guard, print_json, settings_from_args  # noqa: E4
 DEFAULT_INBOX = SKILL_ROOT / "entrada"
 VERTICAL = {"width": 1080, "height": 1920, "fps": 30}
 HORIZONTAL = {"width": 1920, "height": 1080, "fps": 30}
+SQUARE = {"width": 1080, "height": 1080, "fps": 30}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -54,6 +55,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="text to put on screen (defaults to the quoted phrase)")
     parser.add_argument("--frase-em", type=float, default=None, metavar="SEGUNDOS",
                         help="show the phrase at this second (default: the climax)")
+    parser.add_argument("--frase-dur", type=float, default=None, metavar="SEGUNDOS",
+                        help="hold the phrase for this long (default 2.2s)")
     parser.add_argument("--duracao", type=float, default=None,
                         help="target duration in seconds")
     parser.add_argument("--musica-de", type=float, default=None, metavar="SEGUNDOS",
@@ -62,6 +65,8 @@ def build_parser() -> argparse.ArgumentParser:
                                            "experimental"), default=None)
     parser.add_argument("--horizontal", action="store_true",
                         help="16:9 instead of 9:16")
+    parser.add_argument("--quadrado", "--square", dest="square", action="store_true",
+                        help="1:1 (1080x1080) instead of 9:16")
     parser.add_argument("--plano", action="store_true",
                         help="stop after the plan/timeline (no render)")
     parser.add_argument("--json", action="store_true")
@@ -72,12 +77,40 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def expand_media(paths, extensions) -> list[Path]:
+    """A folder means 'everything inside it' — not a single unreadable clip."""
+    out: list[Path] = []
+    for item in paths:
+        path = Path(item).expanduser()
+        if path.is_dir():
+            inside = sorted(p for p in path.iterdir()
+                            if p.is_file() and p.suffix.lower() in extensions)
+            out.extend(inside)
+        else:
+            out.append(path)
+    # de-dupe while keeping order
+    seen: set[str] = set()
+    unique: list[Path] = []
+    for path in out:
+        key = str(path.resolve()) if path.exists() else str(path)
+        if key not in seen:
+            seen.add(key)
+            unique.append(path)
+    return unique
+
+
 def resolve_media(args, brief: nlu.Brief) -> dict[str, list[Path]]:
-    """Explicit flags win; otherwise auto-detect inside the inbox."""
+    """Explicit flags win; otherwise auto-detect inside the inbox.
+
+    Folders given with --clipe/--musica/--ref are expanded to the media they
+    contain, so "use this folder of clips" works the way people expect.
+    """
     found = nlu.discover_inputs(args.inbox)
-    references = [Path(p) for p in args.references] or found["references"]
-    sources = [Path(p) for p in args.sources] or found["sources"]
-    music = [Path(p) for p in args.music] or found["music"]
+    video_ext = nlu.VIDEO_EXTENSIONS
+    audio_ext = nlu.AUDIO_EXTENSIONS
+    references = expand_media(args.references, video_ext) or found["references"]
+    sources = expand_media(args.sources, video_ext) or found["sources"]
+    music = expand_media(args.music, audio_ext) or found["music"]
     return {"references": references, "sources": sources, "music": music}
 
 
@@ -134,6 +167,8 @@ def main(argv: list[str] | None = None) -> int:
         brief.focus_phrase = args.frase
     if args.horizontal:
         brief.orientation = "horizontal"
+    if args.square:
+        brief.orientation = "square"
 
     settings = settings_from_args(args)
     media = resolve_media(args, brief)
@@ -151,7 +186,8 @@ def main(argv: list[str] | None = None) -> int:
               'ou use --personagem "Arthur Morgan"', file=sys.stderr)
         return 2
 
-    media_format = HORIZONTAL if brief.orientation == "horizontal" else VERTICAL
+    media_format = {"horizontal": HORIZONTAL, "square": SQUARE}.get(
+        brief.orientation, VERTICAL)
     overrides: dict = dict(media_format)
     if brief.duration:
         overrides["duration"] = float(brief.duration)
@@ -164,6 +200,8 @@ def main(argv: list[str] | None = None) -> int:
         focus: dict = {"text": brief.focus_phrase}
         if args.frase_em is not None:
             focus["at"] = float(args.frase_em)
+        if args.frase_dur is not None:
+            focus["hold"] = float(args.frase_dur)
         overrides["focus_text"] = focus
 
     session = orchestrator.Session(workspace=args.workspace, label=args.label or "faz",

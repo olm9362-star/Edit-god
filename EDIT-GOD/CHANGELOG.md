@@ -67,6 +67,20 @@ test suite; nothing is a stub.
   on the climax, and `text_elements` now keeps each title on the block it was
   written for (hook title → hook, climax label → climax).
 
+### Added (1.0.0 follow-up 3)
+- `faz.py --quadrado/--square` and NLU support for `quadrado`, `1:1`,
+  `1080x1080` → 1080x1080@30 (square edits were impossible before).
+- `faz.py --frase-dur`: hold on-screen copy for N seconds. A focus phrase now
+  spans every block it covers instead of blinking for a single 0.5 s cut.
+- `--clipe/--musica/--ref` accept a folder and expand it into the media inside.
+
+### Fixed (1.0.0 follow-up 3)
+- On-screen text never reached the pixels unless the planner happened to add a
+  `typography` effect: titles and phrases were dropped silently. The renderer now
+  adds the effect and takes `at`/`until`/size from the segment text.
+- A label written for the whole edit could land past the end of a short block
+  (`at` > duration), which also drew nothing. It is now clamped inside the block.
+
 ### Added (1.0.0 follow-up 2)
 - `scripts/olhar.py`: take a GitHub URL, a video file or a folder, measure the
   edit, save its creator DNA and print the `faz.py` command that reproduces the

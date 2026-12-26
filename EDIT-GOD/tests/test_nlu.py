@@ -98,3 +98,9 @@ def test_brief_is_serialisable():
     payload = nlu.parse(ARTHUR).to_dict()
     assert payload["characters"] == ["Arthur Morgan", "John Marston"]
     assert payload["focus_phrase"] == "you my brother"
+
+
+def test_square_orientation_is_understood():
+    assert nlu.parse("faz um quadrado do Arthur Morgan").orientation == "square"
+    assert nlu.parse("faz 1:1 do Kratos com o Atreus").orientation == "square"
+    assert nlu.parse("faz um 1080x1080 do Gojo").orientation == "square"
