@@ -67,6 +67,14 @@ test suite; nothing is a stub.
   on the climax, and `text_elements` now keeps each title on the block it was
   written for (hook title → hook, climax label → climax).
 
+### Added (1.0.0 follow-up 2)
+- `scripts/olhar.py`: take a GitHub URL, a video file or a folder, measure the
+  edit, save its creator DNA and print the `faz.py` command that reproduces the
+  style. `--musica/--fazer` runs it immediately; failures are diagnosed (404 =
+  missing/private, 403 = GitHub app without access, empty repo).
+- `faz.py --perfil`: reuse an already-measured DNA profile instead of
+  re-analysing the reference on every run.
+
 ### Fixed
 - Cut detection now runs on colour frames (one `rgb24` decode pass; gray frames
   are derived), so hue-only cuts — invisible in grayscale — are detected. The

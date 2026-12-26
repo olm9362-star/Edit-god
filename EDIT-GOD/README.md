@@ -38,6 +38,24 @@ effects are renderable, whether the config parses and whether the folder layout 
 intact. Nothing in the skill assumes a tool exists — it degrades or refuses with
 an actionable message (`docs/LIMITATIONS.md`).
 
+## Olhar a edit de alguém (link de repo, arquivo ou pasta)
+
+```bash
+python scripts/olhar.py https://github.com/usuario/Edits        # clona e mede
+python scripts/olhar.py ~/Downloads/edit_arthur.mp4             # arquivo local
+python scripts/olhar.py https://github.com/usuario/Edits \
+    --musica are_you_lonely.mp3 --personagem "Arthur Morgan" --fazer
+```
+
+Ele clona (ou abre), pega o vídeo, mede com o analisador universal, salva o DNA
+do editor em `profiles/creators/` e imprime o comando `faz.py` que reproduz o
+estilo no seu material. Com `--fazer` e `--musica` ele já executa a edição.
+
+Se o repositório não abrir, o erro é específico (404 = não existe ou é privado
+sem autorização; 403 = o app do GitHub não tem acesso) — e as alternativas são:
+anexar o vídeo no chat, ou subir o arquivo num repositório que o app enxerga.
+Detalhes em `docs/COMPARTILHAR.md`.
+
 ## O jeito simples: uma frase (pt-BR)
 
 Joga os arquivos em `entrada/` (nome do arquivo diz o que é: `referencia_*.mp4`,

@@ -46,6 +46,21 @@ Testado neste sandbox (2026-12-26): só `github.com`, `api.github.com`,
 Ou seja: link de "assistir" não serve (mesmo do GitHub Releases). Precisa ser um
 **arquivo** — anexo aqui ou commitado num repo.
 
+## Diagnóstico de link que não abre
+
+Testado em 2026-12-26 com a conta conectada:
+
+| URL | Resultado |
+| --- | --- |
+| `github.com/olm9362-star/Edit-god` | 200 — acessível |
+| `github.com/olm9362-star/Edits` | 404 na página + 403 na API — não existe com esse nome, ou é privado sem autorização do app |
+| `repos/olm9362-star/Editgod` | existe, mas **vazio** (sem arquivos) |
+
+`python scripts/olhar.py <url>` responde com o motivo exato e o que fazer. Para um
+repositório privado: GitHub → Settings → Applications → (app da Arena) →
+Configure → Repository access → adicionar o repo. Para um repositório público sem
+acesso do app: subir o arquivo num repo que o app já enxerga (ex.: `Editgod`).
+
 ## Depois que eu recebo
 
 1. `analyze_video.py` mede cortes, duração dos planos, shake, flashes, transições,

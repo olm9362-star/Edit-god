@@ -46,6 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
                         default=[], help="footage clip (repeatable)")
     parser.add_argument("--entrada", "--inbox", dest="inbox", default=str(DEFAULT_INBOX),
                         help="folder to auto-detect media from")
+    parser.add_argument("--perfil", "--profile", dest="profiles", action="append",
+                        default=[], help="creator DNA profile (file or name) to match")
     parser.add_argument("--personagem", default=None,
                         help="override the detected subject name")
     parser.add_argument("--frase", default=None,
@@ -179,6 +181,7 @@ def main(argv: list[str] | None = None) -> int:
 
     result = session.run(
         references=media["references"],
+        profiles=args.profiles or None,
         sources=media["sources"],
         music=media["music"],
         character_brief={"name": brief.subject, "traits": brief.traits(),

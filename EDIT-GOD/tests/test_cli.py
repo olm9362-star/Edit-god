@@ -301,6 +301,44 @@ def test_edit_god_faz_alias(tmp_path, media_dir):
     assert payload["stages"]["timeline"] == "done"
 
 
+def test_olhar_reads_a_local_edit_and_builds_dna(tmp_path, media_dir):
+    """`olhar` must measure a file and leave usable creator DNA behind."""
+    profiles = tmp_path / "profiles"
+    result = run("olhar.py", str(media_dir["reference"]), "--perfil-dir", str(profiles),
+                 "--workspace", str(tmp_path / "ws"), "--nome", "edit do repo",
+                 "--json")
+    assert result.returncode == 0, result.stderr[-600:]
+    payload = json.loads(result.stdout)
+    assert payload["analysis"]["shots"] >= 3
+    assert payload["analysis"]["cuts_per_second"] > 0
+    assert payload["analysis"]["transitions"]
+    assert Path(payload["profile"]).exists()
+    assert payload["diagnosis"]["kind"] == "file"
+    saved = json.loads(Path(payload["profile"]).read_text(encoding="utf-8"))
+    assert saved["verified"] is True
+    assert saved["provenance"]["sources"]
+
+
+def test_olhar_missing_target_is_explained(tmp_path):
+    result = run("olhar.py", str(tmp_path / "nada"), "--workspace", str(tmp_path / "ws"))
+    assert result.returncode == 4
+    assert "não consegui abrir" in result.stderr
+    assert "caminho não encontrado" in result.stderr
+
+
+def test_olhar_suggests_the_edit_command(tmp_path, media_dir, caps):
+    profiles = tmp_path / "profiles"
+    result = run("olhar.py", str(media_dir["reference"]),
+                 "--musica", str(media_dir["music"]), "--perfil-dir", str(profiles),
+                 "--workspace", str(tmp_path / "ws"), "--personagem", "Arthur Morgan",
+                 "--frase", "you my brother", "--json")
+    assert result.returncode == 0, result.stderr[-600:]
+    payload = json.loads(result.stdout)
+    assert "faz.py" in payload["faz_command"]
+    assert "--perfil" in payload["faz_command"]
+    assert "you my brother" in payload["faz_command"]
+
+
 def test_get_ffmpeg_check_json():
     payload = run_json("get_ffmpeg.py", "--check", "--json")
     assert payload["ffmpeg"], "some ffmpeg must resolve in this environment"
